@@ -1,0 +1,34 @@
+import asyncio
+from aiogram import Bot, Dispatcher, F
+from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, FSInputFile
+from aiogram.filters import Command
+
+TOKEN = "8732070148:AAH8FtNPIH475Cti5LxcMHOcm8zRn4cJzNM"
+
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+# кнопка
+kb = ReplyKeyboardMarkup(
+    keyboard=[
+        [KeyboardButton(text="Скачать файл")]
+    ],
+    resize_keyboard=True
+)
+
+# старт
+@dp.message(Command("start"))
+async def start(message: Message):
+    await message.answer("Нажми кнопку Скачать файл", reply_markup=kb)
+
+# отправка файла
+@dp.message(F.text == "Скачать файл")
+async def send_file(message: Message):
+    file = FSInputFile("zapret.zip")  # имя файла
+    await message.answer_document(file)
+
+async def main():
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
