@@ -1,34 +1,95 @@
 import asyncio
-from aiogram import Bot, Dispatcher, F
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, FSInputFile
-from aiogram.filters import Command
+from pathlib import Path
 
-TOKEN = "8732070148:AAH8FtNPIH475Cti5LxcMHOcm8zRn4cJzNM"
+from aiogram import Bot, Dispatcher, F
+from aiogram.filters import Command
+from aiogram.types import (
+    CallbackQuery,
+    FSInputFile,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+)
+
+TOKEN = "PUT_YOUR_BOT_TOKEN_HERE"
+FILE_PATH = Path("zapret.zip")
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# кнопка
-kb = ReplyKeyboardMarkup(
+# Основное меню (нижняя клавиатура)
+main_menu = ReplyKeyboardMarkup(
     keyboard=[
-        [KeyboardButton(text="Скачать файл")]
+        [KeyboardButton(text="📥 Скачать файл")],
+        [KeyboardButton(text="ℹ️ Помощь")],
     ],
-    resize_keyboard=True
+    resize_keyboard=True,
+    input_field_placeholder="Выбери действие в меню…",
 )
 
-# старт
+# Кнопка под сообщением (inline), которая возвращает в меню
+back_to_menu_inline = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [InlineKeyboardButton(text="⬅️ Вернуться в меню", callback_data="back_to_menu")]
+    ]
+)
+
+
+async def show_main_menu(message: Message, text: str = "Главное меню:") -> None:
+    """Переиспользуемая функция: отправляет текст + нижнее меню."""
+    await message.answer(text, reply_markup=main_menu)
+
+
 @dp.message(Command("start"))
-async def start(message: Message):
-    await message.answer("Нажми кнопку Скачать файл", reply_markup=kb)
+async def cmd_start(message: Message) -> None:
+    await show_main_menu(
+        message,
+        "👋 Привет!\n"
+        "Это главное меню бота.\n\n"
+        "Нажми «📥 Скачать файл», чтобы получить архив.",
+    )
 
-# отправка файла
-@dp.message(F.text == "Скачать файл")
-async def send_file(message: Message):
-    file = FSInputFile("zapret.zip")  # имя файла
-    await message.answer_document(file)
 
-async def main():
+@dp.message(F.text == "ℹ️ Помощь")
+async def help_handler(message: Message) -> None:
+    await message.answer(
+        "🧩 Что умеет бот:\n"
+        "1) Отправлять файл zapret.zip\n"
+        "2) Показывать меню и кнопку возврата\n\n"
+        "Если файл не приходит — проверь, что zapret.zip лежит рядом с bot.py.",
+        reply_markup=main_menu,
+    )
+
+
+@dp.message(F.text == "📥 Скачать файл")
+async def send_file(message: Message) -> None:
+    if not FILE_PATH.exists():
+        await message.answer(
+            "❌ Файл zapret.zip не найден.\n"
+            "Положи его рядом с bot.py и попробуй снова.",
+            reply_markup=main_menu,
+        )
+        return
+
+    file = FSInputFile(FILE_PATH)
+    await message.answer_document(
+        document=file,
+        caption="✅ Файл отправлен. Что делаем дальше?",
+        reply_markup=back_to_menu_inline,
+    )
+
+
+@dp.callback_query(F.data == "back_to_menu")
+async def back_to_menu_handler(callback: CallbackQuery) -> None:
+    await callback.answer("Возвращаю в меню")
+    await callback.message.answer("Ты снова в главном меню 👇", reply_markup=main_menu)
+
+
+async def main() -> None:
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
