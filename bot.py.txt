@@ -57,8 +57,7 @@ async def help_handler(message: Message) -> None:
     await message.answer(
         "🧩 Что умеет бот:\n"
         "1) Отправлять файл zapret.zip\n"
-        "2) Показывать меню и кнопку возврата\n\n"
-        "Если файл не приходит — проверь, что zapret.zip лежит рядом с bot.py.",
+        "2) Показывать меню и кнопку возврата\n\n",
         reply_markup=main_menu,
     )
 
