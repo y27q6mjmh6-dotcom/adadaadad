@@ -13,7 +13,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 
-TOKEN = "PUT_YOUR_BOT_TOKEN_HERE"
+TOKEN = "8732070148:AAH8FtNPIH475Cti5LxcMHOcm8zRn4cJzNM"
 FILE_PATH = Path("zapret.zip")
 
 bot = Bot(token=TOKEN)
